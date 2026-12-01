@@ -1,0 +1,178 @@
+{
+  "slug": "tani",
+  "name": "TANI",
+  "kicker": "Jedach",
+  "tagline": "One AI agent per user. Each in its own container.",
+  "bg": "#000000",
+  "fg": "#f5f5f7",
+  "accent": "#5b7cfa",
+  "ambient": 0.0,
+  "rim": 0.26,
+  "bpm": 120,
+  "music_seed": 0,
+  "look": "keynote",
+  "scenes": [
+    {
+      "type": "stat",
+      "beats": 4,
+      "value": "65",
+      "label": "issues found in my own AI agent platform. Before I made it public."
+    },
+    {
+      "type": "title",
+      "beats": 4
+    },
+    {
+      "type": "focus",
+      "beats": 5,
+      "image": "landing-hero.png",
+      "rect": [
+        0.08,
+        0.42,
+        0.92,
+        0.82
+      ],
+      "zoom_at": 0.4,
+      "label": "Self-hostable. Open source."
+    },
+    {
+      "type": "type",
+      "in": "whip",
+      "cards": [
+        {
+          "text": "Three rounds of red-team review.",
+          "beats": 3,
+          "size": 150,
+          "accent_words": [
+            "red-team"
+          ]
+        },
+        {
+          "text": "The worst bugs hid in code already passed.",
+          "beats": 3,
+          "size": 140,
+          "accent_words": [
+            "already",
+            "passed."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "in": "cut",
+      "cards": [
+        {
+          "text": "Unverified email. Working API key.",
+          "beats": 3,
+          "size": 150,
+          "accent_words": [
+            "Working"
+          ]
+        },
+        {
+          "text": "Fixed where trust lives: the server.",
+          "beats": 3,
+          "size": 150,
+          "accent_words": [
+            "server."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "morph",
+      "beats": 5,
+      "title": "The API key rode in the URL. Proxies log URLs.",
+      "accent_words": [
+        "log"
+      ],
+      "from": {
+        "label": "voice websocket",
+        "text": "wss://tani/voice?token= API_KEY written into every proxy log",
+        "highlight": [
+          {
+            "word": "API_KEY",
+            "to": "amount"
+          },
+          {
+            "word": "wss://tani/voice?token=",
+            "to": "title"
+          }
+        ]
+      },
+      "to": {
+        "title": "In a header",
+        "sub": "WebSocket subprotocol. Never in the URL.",
+        "amount": "API key",
+        "icon": "T"
+      }
+    },
+    {
+      "type": "type",
+      "in": "flash",
+      "cards": [
+        {
+          "text": "No test would have caught either.",
+          "beats": 3,
+          "size": 150,
+          "accent_words": [
+            "No",
+            "test"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "focus",
+      "beats": 5,
+      "image": "projects.png",
+      "rect": [
+        0.3,
+        0.28,
+        0.85,
+        0.55
+      ],
+      "zoom_at": 0.35,
+      "label": "Agents are containers, not threads.",
+      "in": "zoom"
+    },
+    {
+      "type": "montage",
+      "images": [
+        "signup.png",
+        "login.png",
+        "landing-hero.png"
+      ]
+    },
+    {
+      "type": "stack",
+      "beats": 4,
+      "items": [
+        "FastAPI",
+        "Next.js",
+        "Expo iOS",
+        "Docker",
+        "Caddy",
+        "6 LLM providers",
+        "5 chat channels",
+        "Parakeet STT"
+      ]
+    },
+    {
+      "type": "end",
+      "beats": 5,
+      "line": "Built by Senul Mapa",
+      "sub": "Open source \u00b7 AGPL v3",
+      "cta": "github.com/SenulMapa/tani"
+    }
+  ],
+  "style": {
+    "display": "InterDisplay-SemiBold",
+    "sans": "InterDisplay-Regular",
+    "sans_b": "InterDisplay-SemiBold",
+    "track": -0.03,
+    "muted": "#86868b",
+    "accent2": "#a78bfa"
+  }
+}

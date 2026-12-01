@@ -182,6 +182,8 @@ def build_phone(path, h):
     if LOOK["name"] == "poster": return build_print(path, h)
     if LOOK["name"] == "terminal": return build_term(path, h)
     shot = Image.open(path).convert("RGB")
+    if shot.width > shot.height * 1.15:  # desktop/web screenshot: browser window instead of a phone (added for tani)
+        return build_window(path, int(min(W * 0.92, h * 0.86)), os.path.splitext(os.path.basename(path))[0])
     bez = int(h * 0.02); sh = h - 2 * bez; sw = int(shot.width * sh / shot.height)
     shot = rounded(shot.resize((sw, sh), Image.LANCZOS), int(sw * 0.115))
     body = Image.new("RGBA", (sw + 2 * bez, h), (0, 0, 0, 0)); d = ImageDraw.Draw(body)
