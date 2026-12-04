@@ -756,6 +756,46 @@ def scene_poster(spec, s, B):
     draw.push = 0.0
     return dur, draw
 
+def scene_hz(spec, s, B):
+    """ANIMATE THE MEANING (added for qml-rice): the same spring motion sampled frame by frame on two lanes.
+    Phase 1 (before): both lanes step at the low rate. Phase 2 (after): the fast lane gets its own clock and its
+    trail fills in at double density. {title, kicker?, window_ms, lanes:[{label, hz_before, hz_after}], before, after, note?}"""
+    dur = s.get("beats", 10) * B; fg, acc = hexc(spec["fg"]), hexc(spec["accent"])
+    hd, bottom = head(spec, {"kicker": s.get("kicker", ""), "title": s["title"], "accent_words": s.get("accent_words", []), "size": s.get("size", 96)}, y0=130)
+    lanes = s["lanes"]; win = s.get("window_ms", 250) / 1000.0
+    lf = font(SANS_B, 44); nf = font(DISPLAY, 76); cf = font(SANS, 32)
+    x0, x1 = M + 30, W - M - 30; lane_h = 300; top = bottom + 200
+    half = dur * 0.5; TM = 1.15  # on-screen time one motion takes (slow motion)
+    def pos(u):  # damped spring 0 -> 1 with a small overshoot
+        u = clamp(u); return 1 - math.exp(-6 * u) * (math.cos(7 * u) + (6 / 7) * math.sin(7 * u))
+    cap_b = pill(spec, s["before"], 34); cap_a = pill(spec, s["after"], 34)
+    def draw(c, t):
+        hd(c, t); d = ImageDraw.Draw(c)
+        after = t >= half; lt = (t - half) if after else (t - 0.35)
+        for li, ln in enumerate(lanes):
+            y = top + li * lane_h; hzv = ln["hz_after"] if after else ln["hz_before"]
+            n = int(round(hzv * win)); boosted = after and ln["hz_after"] != ln["hz_before"]
+            col = acc if boosted else fg
+            d.text((x0, y - 84), ln["label"], font=lf, fill=fg)
+            d.line((x0, y + 40, x1, y + 40), fill=LOOK["line"][:3] + (60,), width=2)
+            shown = 0
+            for k in range(n + 1):
+                tk = (k / n) * TM
+                if lt < tk: break
+                shown = k
+                xx = x0 + 20 + (x1 - x0 - 40) * pos(k / n) * 0.96
+                r = 18 if k < n else 24
+                a = 255 if (k == n or lt < tk + 0.08) else 150
+                d.ellipse((xx - r, y + 40 - r, xx + r, y + 40 + r), fill=col[:3] + (a,), outline=fg[:3] + (a,), width=3)
+            cnt = f"{shown} frame" + ("" if shown == 1 else "s"); tw = tlen(nf, cnt)
+            if lt > 0: d.text((x1 - tw, y - 110), cnt, font=nf, fill=fg if boosted else MUTED)
+        foot = top + len(lanes) * lane_h - 190
+        cap = cap_a if after else cap_b; q = ease_out(prog(lt, 0.0, 0.35))
+        paste(c, cap, M, foot + (1 - q) * 20, q)
+        if s.get("note"): d.text((M, foot + 104), s["note"], font=cf, fill=MUTED)
+    draw.ticks = [0.35, half]; draw.push = 0.0
+    return dur, draw
+
 def apply_style(spec):
     """Look + typography + colour system. spec["look"] (keynote|poster|terminal) sets the whole language;
     spec["style"] fonts/accent2 apply to keynote; looks with their own palette override bg/fg/muted."""
@@ -776,7 +816,7 @@ def apply_style(spec):
 
 BUILDERS = {"type": scene_type, "hook": scene_type, "title": scene_title, "phone": scene_phone, "focus": scene_focus,
             "montage": scene_montage, "trio": scene_trio, "morph": scene_morph, "stat": scene_stat,
-            "stack": scene_stack, "end": scene_end, "poster": scene_poster}
+            "stack": scene_stack, "end": scene_end, "poster": scene_poster, "hz": scene_hz}
 DEFAULT_IN = {"title": "cut", "montage": "cut", "end": "cut", "focus": "zoom", "morph": "whip", "poster": "cut"}
 
 def main():

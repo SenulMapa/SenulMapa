@@ -1,0 +1,139 @@
+{
+  "slug": "qml-rice",
+  "name": "qml-rice",
+  "kicker": "Hyprland desktop",
+  "tagline": "My own Linux desktop. One installer away on a fresh laptop.",
+  "bg": "#000000",
+  "fg": "#f5f5f7",
+  "accent": "#5ad8f5",
+  "music_seed": 2,
+  "look": "poster",
+  "scenes": [
+    {
+      "type": "type",
+      "cards": [
+        {
+          "text": "My 120 Hz monitor was animating at 60.",
+          "beats": 4,
+          "size": 115,
+          "accent_words": [
+            "60."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "hz",
+      "beats": 8,
+      "kicker": "The bug, slowed down",
+      "title": "Same spring. Twice the frames.",
+      "accent_words": [
+        "Twice"
+      ],
+      "window_ms": 250,
+      "lanes": [
+        {
+          "label": "60 Hz monitor",
+          "hz_before": 60,
+          "hz_after": 60
+        },
+        {
+          "label": "120 Hz monitor",
+          "hz_before": 60,
+          "hz_after": 120
+        }
+      ],
+      "before": "BEFORE: one shared animation clock",
+      "after": "AFTER: every window on its own vsync",
+      "note": "250 ms of spring motion, one dot per frame."
+    },
+    {
+      "type": "title",
+      "beats": 4
+    },
+    {
+      "type": "type",
+      "cards": [
+        {
+          "text": "Width and height: one spring, not two.",
+          "beats": 3,
+          "size": 125,
+          "accent_words": [
+            "one"
+          ]
+        },
+        {
+          "text": "Collapse delay: 420 ms to 90 ms.",
+          "beats": 3,
+          "size": 125,
+          "accent_words": [
+            "90"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "type",
+      "cards": [
+        {
+          "text": "On battery or an Intel iGPU? It picks a cheaper tier itself.",
+          "beats": 4,
+          "size": 100,
+          "accent_words": [
+            "cheaper"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "beats": 4,
+      "value": "11",
+      "label": "opt-in modules. One Arch installer. Everything backed up first."
+    },
+    {
+      "type": "type",
+      "cards": [
+        {
+          "text": "Edited a config file? Updates skip it.",
+          "beats": 3,
+          "size": 125,
+          "accent_words": [
+            "skip"
+          ]
+        },
+        {
+          "text": "New login screen fails to draw? The old one takes over.",
+          "beats": 4,
+          "size": 105,
+          "accent_words": [
+            "old"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "stack",
+      "beats": 4,
+      "items": [
+        "Hyprland",
+        "Quickshell",
+        "QML",
+        "Lua",
+        "Go",
+        "Bubble Tea",
+        "greetd",
+        "matugen",
+        "zsh",
+        "kitty"
+      ]
+    },
+    {
+      "type": "end",
+      "beats": 6,
+      "line": "Built by Senul Mapa",
+      "sub": "Arch \u00b7 Hyprland \u00b7 Quickshell",
+      "cta": "github.com/SenulMapa/qml-rice-dots-share"
+    }
+  ]
+}
