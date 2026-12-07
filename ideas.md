@@ -91,3 +91,50 @@ Context: none of last week's list got built (both posts were fallbacks), OOP Spr
 - **Scope:** fun, but the CI loop makes iteration slow. Pick this only if you want a vibes week.
 
 **Honest pick for this week:** #3 if the money goal is priority (it's the only one that can turn into a client), #2 if Nautix needs saving, #1 or #4 if you just want the cleanest LinkedIn reel. Don't try two with OOP CW live.
+
+## Week of 2026-12-07
+
+Mix: 2 extend (Gruv, the reel engine) · 2 fresh (Scam Check, Smoke Map) · 1 wildcard (Air Deck).
+Context: OOP lab exam is done (Dec 4), so the evenings are freer. The console-memory research post (Dec 3) got 23 reach; the two breakout posts were both Sri Lanka money infra (Gruv 633, Stripe/PayPal 426), so #1 aims straight at that. Timely: LankaQR merchant fees are waived under Rs 5,000 (since Apr 2026, national cash-lite push), and SL-UDI digital ID is slated for end of 2026. Note: OpenViking was disconnected for this run, so context came from memory + the repo.
+
+### 1. Gruv Scan: point at any LankaQR, know where your money went (extend: Gruv)
+- **Pitch:** Sri Lanka still has no open banking, so Gruv reads the one thing every shop already has: the LankaQR sticker. Scan before you pay in your bank app, and Gruv logs the merchant, category and amount by itself.
+- **Demo moment:** phone pointed at a real kade's QR sticker. The raw payload string (`000201010212...`) appears, then its fields fly out into a clean card: merchant name, city, category "Groceries", MCC 5411. Type Rs 840, it slides into a weekly spend ring. That's the `morph` scene, for real.
+- **Stack:** Gruv PWA (or a tiny new PWA with Gruv's palette), `BarcodeDetector` / zxing-wasm camera scan, an EMVCo TLV parser in TS, an MCC→category table, Supabase for the ledger, Cloudflare Pages.
+- **Split:** Mon: scan + raw payload on screen · Tue: EMVCo TLV parser + CRC16 check (reject tampered or fake QRs) · Wed: MCC→category map + merchant memory ("Keells again") · Thu: amount entry + weekly ring UI · Fri: offline-first queue + sync · Sat: scan 15 real shop stickers around Colombo, film it · Sun: reel.
+- **Hard part:** a spec-correct EMVCo parser that validates the CRC and flags a QR sticker someone pasted over the real one (QR swap scams are a real thing). That's a security flex inside a money app.
+- **Scope:** very doable, and it's the exact topic band that got your biggest reach. Don't touch real payments. It's a ledger, not a wallet.
+
+### 2. Reelsmith: paste a repo URL, get a launch reel (extend: the launch-reels engine)
+- **Pitch:** The engine that cuts your LinkedIn reels becomes a tool anyone can use. Paste a GitHub link, and 90 seconds later a keynote-style 25s reel plays.
+- **Demo moment:** screen-record it end to end: paste `github.com/SenulMapa/TankaPWA`, a progress strip ticks "reading README → picking 3 screenshots → writing beats → rendering", then the finished reel plays full-screen. Meta and very shareable: the reel for this post is made by the thing in the post.
+- **Stack:** existing `tools/reel.py` (looks, scenes, score), an LLM pass that turns README + repo images into a `spec.json`, Bun/Hono API, a queue worker on your desktop (RTX 5060 for ffmpeg), a simple web front end.
+- **Split:** Mon: spec schema hardening + validation · Tue: repo → spec generator (beats, copy rule: "every line a reason to care") · Wed: screenshot picker (rank README images, crop to UI detail rects) · Thu: job queue + progress events · Fri: run it on 5 strangers' repos, fix what breaks · Sat: record · Sun: reel (made by Reelsmith, obviously).
+- **Hard part:** automated taste. Picking the one UI detail worth punching into and writing hooks that aren't feature-list filler. Ship a small eval: 5 repos, compare against your hand-tuned specs.
+- **Scope:** the renderer exists, so the week is all about the generator. Keep it single-user; no auth, no billing.
+
+### 3. Scam Check: forward a sketchy SMS, get a verdict in Sinhala or English (fresh, security path)
+- **Pitch:** Forward that "your parcel is held, pay Rs 150" or "BOC account suspended" text to a WhatsApp number. It opens the link in a throwaway sandbox, screenshots where it really goes, and tells you in plain Sinhala or English if it's a scam.
+- **Demo moment:** split screen. Left: a real-looking fake courier SMS forwarded to the bot. Right: a headless browser in a sandbox follows 3 redirects and lands on a fake bank login. The bot replies with a red card: "SCAM: fake Sampath login, registered 2 days ago", plus the screenshot. Your mum can use it.
+- **Stack:** WhatsApp Cloud API test number (or a Telegram bot to start), Bun worker, Playwright in a locked-down container (no creds, egress-only, throwaway per check), WHOIS/domain age + Safe Browsing/URLhaus lookups, LLM verdict grounded on those signals.
+- **Split:** Mon: bot webhook + link extraction · Tue: sandboxed detonation (redirect chain, final URL, screenshot) · Wed: signals (domain age, lookalike brand check vs real SL bank/courier domains, threat feeds) · Thu: verdict + Sinhala/English/Singlish replies · Fri: red-team it with 20 real scam texts (collect from friends/family/Reddit r/srilanka) · Sat: record · Sun: reel.
+- **Hard part:** detonating hostile links safely (fresh container per URL, no cookies, timeouts, never download/execute) and a verdict that cites real evidence instead of LLM vibes. Lookalike-domain detection for `sampath-bank-lk.top`-style tricks.
+- **Scope:** doable, very SL-everyday, and it's portfolio for the WSO2/Cisco security applications. Ignore voice/images this week.
+
+### 4. Smoke Map: your CS2 demos, turned into a 2D replay that roasts you (fresh)
+- **Pitch:** Drop a CS2 `.dem` file in, watch a top-down radar replay of the round, plus a heatmap of exactly where you keep dying and an AI coach note on why.
+- **Demo moment:** a Mirage radar with 10 dots moving in real time, smoke circles blooming where they landed, kill lines snapping across. Then flip to "your deaths, last 5 matches": a red cluster at A ramp and one line: "You peek ramp without flash 7/9 times."
+- **Stack:** `demoparser2` (Python/Rust) to pull ticks, positions and grenades, a Bun API, Canvas/Pixi radar renderer with map coordinate transforms, DuckDB for multi-match stats, LLM coach that only reasons over computed stats.
+- **Split:** Mon: parse your own demo, dump positions per tick · Tue: world→radar coordinate transform for 2-3 maps · Wed: smooth 2D playback + nades + kill feed · Thu: multi-demo death heatmap + peek stats · Fri: coach notes from stats (no hallucinated advice) · Sat: record with your own matches · Sun: reel.
+- **Hard part:** smooth playback from sparse ticks (interpolation, scrub at 64-tick without jank) and turning raw events into a habit worth fixing. Huge for the "pro SL team" dream: show it to SL team captains.
+- **Scope:** comfortable. Stick to 2-3 maps.
+
+### 5. Air Deck: DJ with your hands in the air, in the browser (wildcard)
+- **Pitch:** A webcam DJ deck: raise a hand to sweep the filter, pinch to loop, clap to drop. Tracks get split into stems first, so you can pull the vocals out mid-song.
+- **Demo moment:** you in a dark room lit by the screen, a track playing. Left hand rises, the filter opens on a visible waveform, right-hand pinch kills the drums, both hands down, silence, then clap and the drop hits. Pure reel energy, no explaining needed.
+- **Stack:** MediaPipe Hands (in-browser), WebAudio + AudioWorklet for the filter/loop engine, Demucs run offline on your RTX 5060 to pre-split stems, a small PWA UI with a glowing waveform.
+- **Split:** Mon: Demucs pipeline, split 3 tracks · Tue: WebAudio stem player, synced, with a filter + loop · Wed: hand tracking → controls · Thu: gesture smoothing + "clap = drop" detection · Fri: the visuals (waveform, hand trails) · Sat: film a 60s set · Sun: reel.
+- **Hard part:** latency and jitter. Gestures need to feel tight (<50 ms from hand to sound), which means One-Euro filtering on landmarks and all audio scheduling inside the AudioWorklet, not the main thread.
+- **Scope:** fun-per-hour king. Use tracks you have rights to, or your own edits, for the reel's audio.
+
+**Honest pick for this week:** #1 Gruv Scan. It's the only one that hits the "Sri Lanka money" lever that already gave you 10x reach, and it's done-able in 5 evenings. #3 if you want the security portfolio piece, #5 if you just want a banger reel. Don't stack two.
