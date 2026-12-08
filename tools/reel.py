@@ -796,6 +796,56 @@ def scene_hz(spec, s, B):
     draw.ticks = [0.35, half]; draw.push = 0.0
     return dur, draw
 
+def scene_linecross(spec, s, B):
+    """ANIMATE THE MEANING (added for bag-counting): a schematic camera frame. Objects fall through it; only the
+    strip around the counting line is 'inferred' (boxes + track IDs appear there), and the counter ticks when a
+    tracked centre crosses the line going down. Mirrors the real edge overlay (red line, green boxes, ID:n).
+    {title, kicker?, accent_words?, line_frac=0.7, strip_frac=0.14, n=9, every=0.42, fall=2.3, pill?, note?}"""
+    dur = s.get("beats", 10) * B; fg, acc = hexc(spec["fg"]), hexc(spec["accent"])
+    hd, bottom = head(spec, {"kicker": s.get("kicker", ""), "title": s["title"], "accent_words": s.get("accent_words", []), "size": s.get("size", 92)}, y0=130)
+    fx0, fx1 = M, W - M; fy0 = bottom + 60; fh = s.get("frame_h", 620); fy1 = fy0 + fh; fw = fx1 - fx0
+    ly = fy0 + fh * s.get("line_frac", 0.7); pad = fh * s.get("strip_frac", 0.14)
+    lanes = [0.16, 0.39, 0.61, 0.84]; bw, bh = 150, 104
+    n = s.get("n", 9); every = s.get("every", 0.42); fall = s.get("fall", 2.3); t_in = 0.45
+    bags = [(lanes[(i * 3) % 4] + ((i * 37) % 7 - 3) * 0.012, t_in + i * every, i + 1) for i in range(n)]
+    def cy_of(b, t): return fy0 - bh + (fh + 2 * bh) * ((t - b[1]) / fall)
+    cross_t = sorted(b[1] + fall * (ly - fy0 + bh) / (fh + 2 * bh) for b in bags)
+    idf = font(MONO, 24); cf = font(MONO, 40); lf = font(MONO, 22)
+    green = (52, 211, 153, 255); red = (255, 69, 58, 255)
+    cap = pill(spec, s["pill"], 32) if s.get("pill") else None
+    def draw(c, t):
+        hd(c, t)
+        L = Image.new("RGBA", (fw, fh), (10, 14, 16, 255)); d = ImageDraw.Draw(L)
+        sp = ease_out(prog(t, 0.2, 0.5))
+        y0s, y1s = ly - fy0 - pad, ly - fy0 + pad
+        d.rectangle((0, y0s, fw * sp, y1s), fill=acc[:3] + (34,))
+        for yy in (y0s, y1s):
+            for xx in range(0, int(fw * sp), 24): d.line((xx, yy, xx + 12, yy), fill=acc[:3] + (170,), width=2)
+        for b in bags:
+            cy = cy_of(b, t) - fy0
+            if cy < -bh or cy > fh + bh: continue
+            x = b[0] * fw; inside = y0s - bh / 2 < cy < y1s + bh / 2
+            d.rounded_rectangle((x - bw / 2, cy - bh / 2, x + bw / 2, cy + bh / 2), 18, fill=(70, 66, 58, 255) if inside else (44, 46, 46, 255))
+            d.line((x - bw / 2 + 20, cy - 8, x + bw / 2 - 20, cy - 8), fill=(30, 30, 28, 255), width=3)
+            if inside:
+                d.rectangle((x - bw / 2 - 8, cy - bh / 2 - 8, x + bw / 2 + 8, cy + bh / 2 + 8), outline=green, width=3)
+                d.text((x - bw / 2 - 8, cy - bh / 2 - 38), f"ID:{b[2]}", font=idf, fill=green)
+                d.ellipse((x - 7, cy - 7, x + 7, cy + 7), fill=green)
+        lp = expo(prog(t, 0.1, 0.5)); d.line((0, ly - fy0, fw * lp, ly - fy0), fill=red, width=5)
+        d.text((16, y0s - 34), "inference strip", font=lf, fill=acc[:3] + (220,))
+        d.text((16, 14), "outside the strip: never sent to the model", font=lf, fill=MUTED)
+        cnt = sum(1 for x in cross_t if t >= x); flash = any(0 <= t - x < 0.18 for x in cross_t)
+        txt = f"Count: {cnt}"; tw = cf.getlength(txt)
+        d.rectangle((fw - tw - 44, fh - 78, fw - 12, fh - 14), fill=(0, 0, 0, 200), outline=acc if flash else LOOK["line"], width=3)
+        d.text((fw - tw - 28, fh - 72), txt, font=cf, fill=acc if flash else fg)
+        fa = ease_out(prog(t, 0.0, 0.4))
+        paste(c, L, fx0, fy0 + (1 - fa) * 40, fa)
+        ImageDraw.Draw(c).rectangle((fx0 - 2, fy0 - 2 + (1 - fa) * 40, fx1 + 1, fy1 + 1 + (1 - fa) * 40), outline=LOOK["line"][:3] + (110,), width=2)
+        if cap: q = ease_out(prog(t, 0.9, 0.4)); paste(c, cap, M, fy1 + 50 + (1 - q) * 20, q)
+        if s.get("note"): ImageDraw.Draw(c).text((M, fy1 + 150), s["note"], font=font(SANS, 28), fill=MUTED)
+    draw.ticks = [x for x in cross_t if x < dur]; draw.push = 0.0
+    return dur, draw
+
 def apply_style(spec):
     """Look + typography + colour system. spec["look"] (keynote|poster|terminal) sets the whole language;
     spec["style"] fonts/accent2 apply to keynote; looks with their own palette override bg/fg/muted."""
@@ -816,7 +866,8 @@ def apply_style(spec):
 
 BUILDERS = {"type": scene_type, "hook": scene_type, "title": scene_title, "phone": scene_phone, "focus": scene_focus,
             "montage": scene_montage, "trio": scene_trio, "morph": scene_morph, "stat": scene_stat,
-            "stack": scene_stack, "end": scene_end, "poster": scene_poster, "hz": scene_hz}
+            "stack": scene_stack, "end": scene_end, "poster": scene_poster, "hz": scene_hz,
+            "linecross": scene_linecross}
 DEFAULT_IN = {"title": "cut", "montage": "cut", "end": "cut", "focus": "zoom", "morph": "whip", "poster": "cut"}
 
 def main():
@@ -838,20 +889,22 @@ def main():
         ins = [x if x in ("none", "cut", "slide", "glitch") else fallback for x in ins]
     ov = Overlay(spec, n)
     starts = np.cumsum([0] + [d for _, d, _ in scenes]).tolist(); total = starts[-1]
-    def render(i, t, hold=False):
+    def render(i, t, hold=False, page=None):
         s, d, fn = scenes[i]; L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); fn(L, t)
         if hold: fr = compose(bg.frame(starts[i] + t), L, t, d, "none", None, False, 0.0)
         else: fr = compose(bg.frame(starts[i] + t), L, t, d, ins[i], ins[i + 1] if i + 1 < n else None, i == n - 1, getattr(fn, "push", 0.045))
-        return ov.apply(fr, starts[i] + t, i, hold)
+        return ov.apply(fr, starts[i] + t, i if page is None else page, hold)
     if still or carousel:
         # static renders: every scene (each type card separately) at its settled moment, no transitions.
         pages = []
+        npages = sum(len(s["cards"]) if s["type"] in ("type", "hook") else (0 if s["type"] == "montage" else 1) for s, _, _ in scenes)
+        ov.n = npages
         for i, (s, d, fn) in enumerate(scenes):
             if s["type"] == "montage": continue
             if s["type"] in ("type", "hook"):
                 t0 = 0.0
-                for cd in s["cards"]: t0 += cd["beats"] * B; pages.append(render(i, t0 - 0.02 if LOOK["type_mode"] != "typewriter" else t0 - 0.3, True))
-            else: pages.append(render(i, d * 0.97, True))
+                for cd in s["cards"]: t0 += cd["beats"] * B; pages.append(render(i, t0 - 0.02 if LOOK["type_mode"] != "typewriter" else t0 - 0.3, True, len(pages)))
+            else: pages.append(render(i, d * 0.97, True, len(pages)))
         os.makedirs(os.path.join(ROOT, "reels"), exist_ok=True)
         if still:
             idx = [k for k, (s, _, _) in enumerate(scenes) if s["type"] == "poster"]
