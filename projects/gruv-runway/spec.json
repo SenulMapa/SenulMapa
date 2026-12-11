@@ -1,0 +1,147 @@
+{
+  "slug": "gruv-runway",
+  "name": "Gruv",
+  "kicker": "Jedach · Colombo",
+  "tagline": "Paced by runway, not by month.",
+  "look": "keynote",
+  "bg": "#04130c",
+  "fg": "#f2f5ef",
+  "accent": "#34d27b",
+  "ambient": 0.07,
+  "rim": 0.22,
+  "bpm": 116,
+  "music_seed": 1,
+  "scenes": [
+    {
+      "type": "type",
+      "cards": [
+        {
+          "text": "A monthly budget needs a payday.",
+          "beats": 3,
+          "size": 150
+        },
+        {
+          "text": "A freelancer doesn't get one.",
+          "beats": 3,
+          "size": 150,
+          "accent_words": [
+            "doesn't"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "phone",
+      "beats": 4,
+      "image": "10-home.png",
+      "height": 1150
+    },
+    {
+      "type": "runway",
+      "beats": 14,
+      "in": "cut",
+      "title": "Money lands when the client pays.",
+      "accent_words": [
+        "client"
+      ],
+      "before": "The budget's month",
+      "after": "A freelancer's month",
+      "pill": "Gruv shows how long it lasts",
+      "pays": [
+        {
+          "day": 4,
+          "days": 6
+        },
+        {
+          "day": 13,
+          "days": 3
+        },
+        {
+          "day": 21,
+          "days": 8
+        }
+      ],
+      "title_before": "A budget spreads one payday over the month.",
+      "accent_words_before": [
+        "one"
+      ],
+      "size": 84
+    },
+    {
+      "type": "title",
+      "beats": 4,
+      "size": 280
+    },
+    {
+      "type": "focus",
+      "beats": 6,
+      "image": "12-insights.png",
+      "rect": [
+        0.03,
+        0.17,
+        0.97,
+        0.34
+      ],
+      "zoom_at": 0.35,
+      "label": "Nudges are arithmetic from your ledger"
+    },
+    {
+      "type": "type",
+      "in": "flash",
+      "cards": [
+        {
+          "text": "The AI only puts the math into words.",
+          "beats": 3,
+          "size": 140,
+          "accent_words": [
+            "words."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "montage",
+      "images": [
+        "11-activity.png",
+        "14-geldmann-chat.png",
+        "15-add-transaction.png",
+        "13-profile.png",
+        "04-onboarding-step-4.png"
+      ]
+    },
+    {
+      "type": "type",
+      "in": "whip",
+      "cards": [
+        {
+          "text": "What's left ÷ what you spend a day",
+          "beats": 3,
+          "size": 130
+        },
+        {
+          "text": "= days you have.",
+          "beats": 3,
+          "size": 170,
+          "accent_words": [
+            "days"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "end",
+      "beats": 6,
+      "line": "Designed and built solo by Senul Mapa",
+      "sub": "Sinhala · Tamil · English",
+      "cta": "github.com/SenulMapa/gruv-case-study"
+    }
+  ],
+  "style": {
+    "display": "fraunces-latin-600-normal",
+    "sans": "schibsted-grotesk-latin-400-normal",
+    "sans_b": "schibsted-grotesk-latin-700-normal",
+    "track": -0.015,
+    "muted": "#7f9a8a",
+    "accent2": "#b8f04a"
+  }
+}

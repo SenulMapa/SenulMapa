@@ -846,6 +846,66 @@ def scene_linecross(spec, s, B):
     draw.ticks = [x for x in cross_t if x < dur]; draw.push = 0.0
     return dur, draw
 
+def scene_runway(spec, s, B):
+    """ANIMATE THE MEANING (added for gruv-runway): a month as 30 day cells. Phase 1 = the budget's month: one
+    payment lands on day 1 and is spread evenly over every day. Phase 2 = an irregular-income month: payments land
+    on scattered days in different sizes, and each one lights up only the days it can cover (its runway); uncovered
+    days stay dark with a red edge. Purely schematic, no amounts.
+    {title, kicker?, accent_words?, before, after, pays:[{day, days}], split=0.38, pill?}"""
+    dur = s.get("beats", 12) * B; fg, acc = hexc(spec["fg"]), hexc(spec["accent"]); red = hexc(s.get("red", "#ff6b5e"))
+    hd, bottom = head(spec, {"kicker": s.get("kicker", ""), "title": s["title"], "accent_words": s.get("accent_words", []), "size": s.get("size", 92)}, y0=130)
+    hd0, bottom0 = head(spec, {"kicker": s.get("kicker", ""), "title": s.get("title_before", s["title"]), "accent_words": s.get("accent_words_before", []), "size": s.get("size", 92)}, y0=130)
+    bottom = max(bottom, bottom0)
+    cols, rows, cell = 6, 5, 96; gap = (W - 2 * M - cols * cell) / (cols - 1); vgap = 18
+    gy0 = bottom + 70; split = dur * s.get("split", 0.38)
+    def cxy(d):  # day 1..30 -> cell top-left
+        k = d - 1; return M + (k % cols) * (cell + gap), gy0 + (k // cols) * (cell + vgap)
+    nf = font(SANS_B, 30); lf = font(SANS_B, 40)
+    pays = s["pays"]; t2 = [split + 0.35 + i * ((dur - split - 1.4) / max(1, len(pays))) for i in range(len(pays))]
+    cap_b, cap_a = pill(spec, s["before"], 36), pill(spec, s["after"], 36)
+    end_pill = pill(spec, s["pill"], 36) if s.get("pill") else None
+    def coin(d, x, y, r, a=255):
+        d.ellipse((x - r, y - r, x + r, y + r), fill=acc[:3] + (a,))
+        d.ellipse((x - r * 0.62, y - r * 0.62, x + r * 0.62, y + r * 0.62), outline=hexc(spec["bg"])[:3] + (int(a * 0.5),), width=4)
+    def draw(c, t):
+        after = t >= split
+        lt = t - split if after else t
+        (hd if after else hd0)(c, lt if after else t); d = ImageDraw.Draw(c)
+        cover = {}
+        if not after:  # payday on day 1, spread evenly across the month
+            sp = ease_io(prog(lt, 0.75, 0.9))
+            for day in range(1, 31): cover[day] = 0.42 * clamp(sp * 30 - (day - 1))
+        else:
+            for (p, tp) in zip(pays, t2):
+                for k in range(p["days"]):
+                    day = p["day"] + k
+                    if day <= 30: cover[day] = max(cover.get(day, 0), clamp((t - tp - 0.25) * 9 - k * 0.6))
+        reveal = ease_out(prog(t, 0.05, 0.5))
+        for day in range(1, 31):
+            x, y = cxy(day); a = reveal * clamp(t * 4 - day * 0.03)
+            if a <= 0: continue
+            v = cover.get(day, 0)
+            settled = after and t > t2[-1] + 0.9 and v < 0.05
+            base = (255, 255, 255, int(16 * a))
+            d.rounded_rectangle((x, y, x + cell, y + cell), 22, fill=base, outline=(red[:3] + (int(200 * a),)) if settled else (255, 255, 255, int(40 * a)), width=3 if settled else 2)
+            if v > 0.01:
+                d.rounded_rectangle((x, y, x + cell, y + cell), 22, fill=acc[:3] + (int(235 * v * a),))
+            d.text((x + 16, y + 12), str(day), font=nf, fill=(hexc(spec["bg"]) if v > 0.6 else MUTED)[:3] + (int(255 * a),))
+        # coins dropping onto their day
+        drops = [(1, lt - 0.1, 40)] if not after else [(p["day"], t - tp, 22 + p["days"] * 2.2) for p, tp in zip(pays, t2)]
+        for day, u, r in drops:
+            if u < 0 or u > 0.7: continue
+            x, y = cxy(day); tx, ty = x + cell / 2, y + cell / 2
+            q = ease_in3(clamp(u / 0.32)); yy = ty - (1 - q) * 520
+            coin(d, tx, yy, r * (1 if u < 0.32 else 1 + 0.25 * math.sin((u - 0.32) * 12) * (1 - clamp((u - 0.32) / 0.38))), int(255 * clamp(1 - (u - 0.45) / 0.25)))
+        cap = cap_a if after else cap_b; q = ease_out(prog(lt, 0.0, 0.35))
+        ly = gy0 + 5 * cell + 4 * vgap + 60
+        paste(c, cap, M, ly + (1 - q) * 20, q)
+        if end_pill and after and t > t2[-1] + 1.0:
+            q2 = ease_out(prog(t, t2[-1] + 1.0, 0.4)); paste(c, end_pill, M, ly + 110 + (1 - q2) * 20, q2)
+    draw.ticks = [0.85] + [x + 0.32 for x in t2]; draw.hits = [split]; draw.push = 0.0
+    return dur, draw
+
 def apply_style(spec):
     """Look + typography + colour system. spec["look"] (keynote|poster|terminal) sets the whole language;
     spec["style"] fonts/accent2 apply to keynote; looks with their own palette override bg/fg/muted."""
@@ -867,7 +927,7 @@ def apply_style(spec):
 BUILDERS = {"type": scene_type, "hook": scene_type, "title": scene_title, "phone": scene_phone, "focus": scene_focus,
             "montage": scene_montage, "trio": scene_trio, "morph": scene_morph, "stat": scene_stat,
             "stack": scene_stack, "end": scene_end, "poster": scene_poster, "hz": scene_hz,
-            "linecross": scene_linecross}
+            "linecross": scene_linecross, "runway": scene_runway}
 DEFAULT_IN = {"title": "cut", "montage": "cut", "end": "cut", "focus": "zoom", "morph": "whip", "poster": "cut"}
 
 def main():
